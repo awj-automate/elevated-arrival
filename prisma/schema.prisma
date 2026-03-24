@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Driver {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  vehicle   String
+  status    String   @default("available") // available | on_job | off_duty
+  jobs      Job[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Job {
+  id               String    @id @default(cuid())
+  clientName       String
+  clientPhone      String?
+  flightNumber     String?
+  airline          String?
+  originAirport    String?
+  scheduledArrival DateTime?
+  actualArrival    DateTime?
+  terminal         String?
+  gate             String?
+  baggageClaim     String?
+  flightStatus     String?   // scheduled | active | landed | cancelled | diverted
+  pickupLocation   String    @default("BNA")
+  dropoffAddress   String
+  status           String    @default("pending") // pending | driver_assigned | en_route | at_airport | picked_up | completed | cancelled
+  notes            String?
+  driverId         String?
+  driver           Driver?   @relation(fields: [driverId], references: [id])
+  alerts           Alert[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  type      String   // delay | early_arrival | gate_change | cancellation | diversion | landed
+  message   String
+  severity  String   @default("info") // info | warning | critical
+  read      Boolean  @default(false)
+  jobId     String?
+  job       Job?     @relation(fields: [jobId], references: [id])
+  createdAt DateTime @default(now())
+}
